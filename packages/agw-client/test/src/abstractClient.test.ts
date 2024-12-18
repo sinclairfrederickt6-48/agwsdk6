@@ -6,7 +6,7 @@ import { createAbstractClient } from '../../src/abstractClient.js';
 import { anvilAbstractTestnet } from '../anvil.js';
 import { address } from '../constants.js';
 
-const MOCK_SMART_ACCOUNT_ADDRESS = '0xmockedSmartAccountAddress';
+const MOCK_SMART_ACCOUNT_ADDRESS = address.smartAccountAddress;
 
 // Mock the entire viem module
 vi.mock('viem', async () => {
@@ -33,7 +33,7 @@ import { createClient, createPublicClient, createWalletClient } from 'viem';
 vi.mock('../../src/utils', () => ({
   getSmartAccountAddressFromInitialSigner: vi
     .fn()
-    .mockResolvedValue('0xmockedSmartAccountAddress'),
+    .mockResolvedValue('0x0000000000000000000000000000000000012345'),
 }));
 
 import { getSmartAccountAddressFromInitialSigner } from '../../src/utils.js';
@@ -50,7 +50,9 @@ describe('createAbstractClient', () => {
 
   const testAbstractClient = (abstractClient: any, expectedTransport: any) => {
     expect(createClient).toHaveBeenCalledWith({
-      account: MOCK_SMART_ACCOUNT_ADDRESS,
+      account: expect.objectContaining({
+        address: MOCK_SMART_ACCOUNT_ADDRESS,
+      }),
       chain: anvilAbstractTestnet.chain as ChainEIP712,
       transport: expectedTransport,
     });
